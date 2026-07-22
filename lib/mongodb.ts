@@ -1,13 +1,5 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error(
-    "Defina a variável de ambiente MONGODB_URI (ex.: connection string do MongoDB Atlas)."
-  );
-}
-
 // Cache global para evitar múltiplas conexões em ambiente serverless (Vercel)
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -25,8 +17,15 @@ global._mongoose = cached;
 export async function connectDB() {
   if (cached.conn) return cached.conn;
 
+  const MONGODB_URI = process.env.MONGODB_URI;
+  if (!MONGODB_URI) {
+    throw new Error(
+      "Defina a variável de ambiente MONGODB_URI (ex.: connection string do MongoDB Atlas)."
+    );
+  }
+
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI as string, {
+    cached.promise = mongoose.connect(MONGODB_URI, {
       bufferCommands: false,
     });
   }

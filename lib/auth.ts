@@ -2,12 +2,14 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 
-const secret = process.env.JWT_SECRET;
-if (!secret) {
-  throw new Error("Defina a variável de ambiente JWT_SECRET.");
+function getEncodedSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("Defina a variável de ambiente JWT_SECRET.");
+  }
+  return new TextEncoder().encode(secret);
 }
 
-const encodedSecret = new TextEncoder().encode(secret);
 export const TOKEN_NAME = "token";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 dias
 
@@ -24,12 +26,12 @@ export async function signToken(payload: { userId: string; email: string }) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(encodedSecret);
+    .sign(getEncodedSecret());
 }
 
 export async function verifyToken(token: string) {
   try {
-    const { payload } = await jwtVerify(token, encodedSecret);
+    const { payload } = await jwtVerify(token, getEncodedSecret());
     return payload as { userId: string; email: string };
   } catch {
     return null;

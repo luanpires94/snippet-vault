@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
-const encodedSecret = new TextEncoder().encode(process.env.JWT_SECRET);
-
 async function isValid(token?: string) {
   if (!token) return false;
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return false;
   try {
-    await jwtVerify(token, encodedSecret);
+    await jwtVerify(token, new TextEncoder().encode(secret));
     return true;
   } catch {
     return false;
