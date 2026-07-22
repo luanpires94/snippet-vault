@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SnippetVault
 
-## Getting Started
+App **fullstack** para salvar, organizar e buscar trechos de código (snippets), com autenticação, tags e filtros por linguagem.
 
-First, run the development server:
+Construído com **Next.js (App Router)**, **MongoDB** e autenticação própria via **JWT** — front-end e back-end no mesmo projeto, com deploy único na Vercel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## ✨ Funcionalidades
+
+- 🔐 **Autenticação**: cadastro e login com JWT em cookie `httpOnly`, senha com hash (bcrypt)
+- 🛡️ **Rotas protegidas** via proxy/middleware do Next.js
+- 📝 **CRUD de snippets**: criar, editar e excluir
+- 🔎 **Busca** por título, descrição ou código
+- 🏷️ **Tags** e **filtro por linguagem**
+- 👤 Cada usuário enxerga apenas os próprios snippets
+- 🎨 UI responsiva com tema escuro (Tailwind CSS)
+
+## 🧱 Stack
+
+| Camada | Tecnologias |
+|--------|-------------|
+| Front-end | Next.js, React, TypeScript, Tailwind CSS |
+| Back-end | Next.js API Routes (Node.js), JWT (jose), bcryptjs |
+| Banco | MongoDB + Mongoose |
+| Deploy | Vercel + MongoDB Atlas |
+
+## 🚀 Rodando localmente
+
+1. Instale as dependências:
+   ```bash
+   npm install
+   ```
+2. Crie um arquivo `.env.local` (baseado no `.env.example`):
+   ```bash
+   MONGODB_URI="sua-connection-string-do-mongodb-atlas"
+   JWT_SECRET="um-segredo-aleatorio"
+   ```
+   > Gere um segredo com: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+3. Rode em desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+4. Acesse `http://localhost:3000`.
+
+## ☁️ Deploy (Vercel)
+
+1. Crie um cluster grátis no [MongoDB Atlas](https://www.mongodb.com/atlas) e copie a connection string.
+2. Importe o repositório na [Vercel](https://vercel.com).
+3. Em **Settings → Environment Variables**, adicione `MONGODB_URI` e `JWT_SECRET`.
+4. Deploy. 🎉
+
+## 📂 Estrutura
+
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+app/
+  api/            # Rotas de API (auth + snippets)
+  dashboard/      # App autenticado (lista, busca, form)
+  login/          # Login / cadastro
+  page.tsx        # Landing page
+lib/
+  auth.ts         # JWT, hash de senha, sessão
+  mongodb.ts      # Conexão com o MongoDB (cache serverless)
+models/           # Schemas Mongoose (User, Snippet)
+proxy.ts          # Proteção de rotas
+```
